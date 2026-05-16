@@ -1,0 +1,618 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — PortfolioHub{% endblock %}
+
+{% block body %}
+<div class="dashboard-layout" id="dashboardLayout">
+
+  <!-- ── SIDEBAR ──────────────────────────────────────── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <a href="{{ url_for('index') }}" class="nav-logo">
+        <span class="logo-icon"><i class="fas fa-layer-group"></i></span>
+        <span class="logo-text">PortfolioHub</span>
+      </a>
+      <button class="sidebar-close" id="sidebarClose"><i class="fas fa-times"></i></button>
+    </div>
+
+    <!-- User mini-profile -->
+    <div class="sidebar-profile">
+      {% if user.profile_pic and user.profile_pic != 'default.png' %}
+        <img src="{{ url_for('uploaded_file', filename='profiles/' + user.profile_pic) }}"
+             alt="Profile" class="sidebar-avatar" />
+      {% else %}
+        <div class="sidebar-avatar-placeholder">
+          {{ (user.full_name or user.username)[0].upper() }}
+        </div>
+      {% endif %}
+      <div>
+        <div class="sidebar-name">{{ user.full_name or user.username }}</div>
+        <div class="sidebar-username">@{{ user.username }}</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="#overview"       class="sidebar-link active" data-section="overview">
+        <i class="fas fa-home"></i> <span>Overview</span>
+      </a>
+      <a href="#achievements"   class="sidebar-link" data-section="achievements">
+        <i class="fas fa-trophy"></i> <span>Achievements</span>
+      </a>
+      <a href="#projects"       class="sidebar-link" data-section="projects">
+        <i class="fas fa-code"></i> <span>Projects</span>
+      </a>
+      <a href="#skills"         class="sidebar-link" data-section="skills">
+        <i class="fas fa-chart-bar"></i> <span>Skills</span>
+      </a>
+      <a href="#profile"        class="sidebar-link" data-section="profile">
+        <i class="fas fa-user-edit"></i> <span>Edit Profile</span>
+      </a>
+      <div class="sidebar-divider"></div>
+      <a href="{{ url_for('public_portfolio', username=user.username) }}" target="_blank" class="sidebar-link">
+        <i class="fas fa-external-link-alt"></i> <span>View Portfolio</span>
+      </a>
+      <a href="{{ url_for('export_pdf', username=user.username) }}" class="sidebar-link">
+        <i class="fas fa-file-pdf"></i> <span>Export PDF</span>
+      </a>
+      <div class="sidebar-divider"></div>
+      <a href="{{ url_for('logout') }}" class="sidebar-link sidebar-logout">
+        <i class="fas fa-sign-out-alt"></i> <span>Logout</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="theme-toggle" id="themeToggle">
+        <i class="fas fa-moon"></i> <span>Dark Mode</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ── MAIN CONTENT ──────────────────────────────────── -->
+  <main class="dashboard-main">
+
+    <!-- Top bar -->
+    <header class="topbar">
+      <button class="sidebar-toggle" id="sidebarToggle">
+        <i class="fas fa-bars"></i>
+      </button>
+      <div class="topbar-title" id="topbarTitle">Overview</div>
+      <div class="topbar-actions">
+        <a href="{{ url_for('public_portfolio', username=user.username) }}"
+           target="_blank" class="btn btn-outline btn-sm">
+          <i class="fas fa-eye"></i> View Portfolio
+        </a>
+      </div>
+    </header>
+
+    <!-- ── OVERVIEW SECTION ─────────────────────────────── -->
+    <section class="dash-section active" id="overview">
+      <div class="dash-section-header">
+        <h2>Welcome back, {{ user.full_name or user.username }}! 👋</h2>
+        <p>Here's an overview of your portfolio.</p>
+      </div>
+
+      <!-- Stats cards -->
+      <div class="stats-grid">
+        <div class="stat-card glass-card">
+          <div class="stat-card-icon" style="background:linear-gradient(135deg,#6C63FF,#a78bfa)">
+            <i class="fas fa-trophy"></i>
+          </div>
+          <div class="stat-card-info">
+            <div class="stat-card-number counter" data-target="{{ stats.achievements }}">0</div>
+            <div class="stat-card-label">Achievements</div>
+          </div>
+        </div>
+        <div class="stat-card glass-card">
+          <div class="stat-card-icon" style="background:linear-gradient(135deg,#f093fb,#f5576c)">
+            <i class="fas fa-code"></i>
+          </div>
+          <div class="stat-card-info">
+            <div class="stat-card-number counter" data-target="{{ stats.projects }}">0</div>
+            <div class="stat-card-label">Projects</div>
+          </div>
+        </div>
+        <div class="stat-card glass-card">
+          <div class="stat-card-icon" style="background:linear-gradient(135deg,#4facfe,#00f2fe)">
+            <i class="fas fa-chart-bar"></i>
+          </div>
+          <div class="stat-card-info">
+            <div class="stat-card-number counter" data-target="{{ stats.skills }}">0</div>
+            <div class="stat-card-label">Skills</div>
+          </div>
+        </div>
+        <div class="stat-card glass-card">
+          <div class="stat-card-icon" style="background:linear-gradient(135deg,#43e97b,#38f9d7)">
+            <i class="fas fa-globe"></i>
+          </div>
+          <div class="stat-card-info">
+            <div class="stat-card-number">Live</div>
+            <div class="stat-card-label">Portfolio Status</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Achievements -->
+      <div class="dash-card glass-card">
+        <div class="dash-card-header">
+          <h3><i class="fas fa-trophy"></i> Recent Achievements</h3>
+          <button class="btn btn-sm btn-outline" onclick="showSection('achievements')">View All</button>
+        </div>
+        {% if achievements %}
+          <div class="recent-list">
+            {% for a in achievements[:5] %}
+              <div class="recent-item">
+                <div class="recent-icon" style="background:linear-gradient(135deg,#6C63FF,#a78bfa)">
+                  <i class="fas fa-trophy"></i>
+                </div>
+                <div class="recent-info">
+                  <div class="recent-title">{{ a.title }}</div>
+                  <div class="recent-meta">
+                    {% if a.category %}<span class="badge-sm">{{ a.category }}</span>{% endif %}
+                    {% if a.date %}<span>{{ a.date }}</span>{% endif %}
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="empty-state">
+            <i class="fas fa-trophy"></i>
+            <p>No achievements yet. <button class="btn-link" onclick="showSection('achievements')">Add your first one!</button></p>
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Portfolio link -->
+      <div class="dash-card glass-card portfolio-link-card">
+        <div>
+          <h3><i class="fas fa-link"></i> Your Portfolio URL</h3>
+          <p class="portfolio-url" id="portfolioUrl">
+            {{ request.host_url }}portfolio/{{ user.username }}
+          </p>
+        </div>
+        <div class="portfolio-link-actions">
+          <button class="btn btn-outline btn-sm" onclick="copyPortfolioUrl()">
+            <i class="fas fa-copy"></i> Copy
+          </button>
+          <a href="{{ url_for('public_portfolio', username=user.username) }}"
+             target="_blank" class="btn btn-primary btn-sm">
+            <i class="fas fa-external-link-alt"></i> Open
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── ACHIEVEMENTS SECTION ─────────────────────────── -->
+    <section class="dash-section" id="achievements">
+      <div class="dash-section-header">
+        <h2><i class="fas fa-trophy"></i> Achievements</h2>
+        <button class="btn btn-primary" onclick="openModal('addAchievementModal')">
+          <i class="fas fa-plus"></i> Add Achievement
+        </button>
+      </div>
+
+      <!-- Search & Filter -->
+      <div class="filter-bar glass-card">
+        <div class="search-box">
+          <i class="fas fa-search"></i>
+          <input type="text" id="achievementSearch" placeholder="Search achievements..." oninput="filterAchievements()" />
+        </div>
+        <select id="achievementCategoryFilter" onchange="filterAchievements()" class="form-control filter-select">
+          <option value="">All Categories</option>
+          <option value="Education">Education</option>
+          <option value="Work">Work</option>
+          <option value="Award">Award</option>
+          <option value="Certification">Certification</option>
+          <option value="Competition">Competition</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+
+      <div class="achievements-grid" id="achievementsGrid">
+        {% for a in achievements %}
+          <div class="achievement-card glass-card" data-id="{{ a.id }}" data-category="{{ a.category or '' }}" data-title="{{ a.title }}">
+            {% if a.image %}
+              <div class="achievement-img">
+                <img src="{{ url_for('uploaded_file', filename='achievements/' + a.image) }}" alt="{{ a.title }}" />
+              </div>
+            {% else %}
+              <div class="achievement-img-placeholder">
+                <i class="fas fa-trophy"></i>
+              </div>
+            {% endif %}
+            <div class="achievement-body">
+              <div class="achievement-meta">
+                {% if a.category %}<span class="badge-category">{{ a.category }}</span>{% endif %}
+                {% if a.date %}<span class="achievement-date"><i class="fas fa-calendar"></i> {{ a.date }}</span>{% endif %}
+              </div>
+              <h4 class="achievement-title">{{ a.title }}</h4>
+              {% if a.description %}
+                <p class="achievement-desc">{{ a.description[:120] }}{% if a.description|length > 120 %}...{% endif %}</p>
+              {% endif %}
+            </div>
+            <div class="achievement-actions">
+              <button class="btn btn-sm btn-outline" onclick="editAchievement({{ a.id }})">
+                <i class="fas fa-edit"></i> Edit
+              </button>
+              <button class="btn btn-sm btn-danger" onclick="deleteAchievement({{ a.id }})">
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+          </div>
+        {% else %}
+          <div class="empty-state full-width" id="achievementsEmpty">
+            <i class="fas fa-trophy"></i>
+            <h3>No Achievements Yet</h3>
+            <p>Start documenting your accomplishments!</p>
+            <button class="btn btn-primary" onclick="openModal('addAchievementModal')">
+              <i class="fas fa-plus"></i> Add First Achievement
+            </button>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- ── PROJECTS SECTION ─────────────────────────────── -->
+    <section class="dash-section" id="projects">
+      <div class="dash-section-header">
+        <h2><i class="fas fa-code"></i> Projects</h2>
+        <button class="btn btn-primary" onclick="openModal('addProjectModal')">
+          <i class="fas fa-plus"></i> Add Project
+        </button>
+      </div>
+
+      <div class="projects-grid" id="projectsGrid">
+        {% for p in projects %}
+          <div class="project-card glass-card" data-id="{{ p.id }}">
+            {% if p.image %}
+              <div class="project-img">
+                <img src="{{ url_for('uploaded_file', filename='projects/' + p.image) }}" alt="{{ p.title }}" />
+              </div>
+            {% else %}
+              <div class="project-img-placeholder">
+                <i class="fas fa-laptop-code"></i>
+              </div>
+            {% endif %}
+            <div class="project-body">
+              <h4>{{ p.title }}</h4>
+              {% if p.description %}
+                <p>{{ p.description[:100] }}{% if p.description|length > 100 %}...{% endif %}</p>
+              {% endif %}
+              {% if p.technologies %}
+                <div class="tech-tags">
+                  {% for tech in p.technologies.split(',') %}
+                    <span class="tech-tag">{{ tech.strip() }}</span>
+                  {% endfor %}
+                </div>
+              {% endif %}
+              <div class="project-links">
+                {% if p.github_url %}
+                  <a href="{{ p.github_url }}" target="_blank" class="btn btn-sm btn-outline">
+                    <i class="fab fa-github"></i> GitHub
+                  </a>
+                {% endif %}
+                {% if p.live_url %}
+                  <a href="{{ p.live_url }}" target="_blank" class="btn btn-sm btn-primary">
+                    <i class="fas fa-external-link-alt"></i> Live
+                  </a>
+                {% endif %}
+              </div>
+            </div>
+            <button class="btn btn-sm btn-danger project-delete" onclick="deleteProject({{ p.id }})">
+              <i class="fas fa-trash"></i>
+            </button>
+          </div>
+        {% else %}
+          <div class="empty-state full-width">
+            <i class="fas fa-laptop-code"></i>
+            <h3>No Projects Yet</h3>
+            <p>Showcase your work by adding your first project!</p>
+            <button class="btn btn-primary" onclick="openModal('addProjectModal')">
+              <i class="fas fa-plus"></i> Add First Project
+            </button>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- ── SKILLS SECTION ───────────────────────────────── -->
+    <section class="dash-section" id="skills">
+      <div class="dash-section-header">
+        <h2><i class="fas fa-chart-bar"></i> Skills</h2>
+        <button class="btn btn-primary" onclick="openModal('addSkillModal')">
+          <i class="fas fa-plus"></i> Add Skill
+        </button>
+      </div>
+
+      <div class="skills-container" id="skillsContainer">
+        {% for s in skills %}
+          <div class="skill-item glass-card" data-id="{{ s.id }}">
+            <div class="skill-header">
+              <div>
+                <span class="skill-name">{{ s.name }}</span>
+                {% if s.category %}<span class="badge-sm">{{ s.category }}</span>{% endif %}
+              </div>
+              <div class="skill-right">
+                <span class="skill-pct">{{ s.percentage }}%</span>
+                <button class="btn-icon btn-danger-icon" onclick="deleteSkill({{ s.id }})">
+                  <i class="fas fa-times"></i>
+                </button>
+              </div>
+            </div>
+            <div class="skill-bar">
+              <div class="skill-fill" data-width="{{ s.percentage }}" style="width:0%"></div>
+            </div>
+          </div>
+        {% else %}
+          <div class="empty-state">
+            <i class="fas fa-chart-bar"></i>
+            <h3>No Skills Added</h3>
+            <p>Add your technical and soft skills to impress employers!</p>
+            <button class="btn btn-primary" onclick="openModal('addSkillModal')">
+              <i class="fas fa-plus"></i> Add First Skill
+            </button>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- ── EDIT PROFILE SECTION ─────────────────────────── -->
+    <section class="dash-section" id="profile">
+      <div class="dash-section-header">
+        <h2><i class="fas fa-user-edit"></i> Edit Profile</h2>
+      </div>
+
+      <div class="profile-edit-card glass-card">
+        <form action="{{ url_for('edit_profile') }}" method="POST" enctype="multipart/form-data" id="profileForm">
+
+          <!-- Profile Picture -->
+          <div class="profile-pic-section">
+            <div class="profile-pic-wrapper" id="profilePicWrapper">
+              {% if user.profile_pic and user.profile_pic != 'default.png' %}
+                <img src="{{ url_for('uploaded_file', filename='profiles/' + user.profile_pic) }}"
+                     alt="Profile" id="profilePicPreview" />
+              {% else %}
+                <div class="profile-pic-placeholder" id="profilePicPlaceholder">
+                  {{ (user.full_name or user.username)[0].upper() }}
+                </div>
+              {% endif %}
+              <label for="profile_pic" class="profile-pic-overlay">
+                <i class="fas fa-camera"></i>
+              </label>
+              <input type="file" id="profile_pic" name="profile_pic" accept="image/*"
+                     onchange="previewProfilePic(this)" style="display:none" />
+            </div>
+            <p class="form-hint">Click to change profile picture</p>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label><i class="fas fa-id-card"></i> Full Name</label>
+              <input type="text" name="full_name" class="form-control"
+                     value="{{ user.full_name or '' }}" placeholder="Your full name" />
+            </div>
+            <div class="form-group">
+              <label><i class="fas fa-map-marker-alt"></i> Location</label>
+              <input type="text" name="location" class="form-control"
+                     value="{{ user.location or '' }}" placeholder="City, Country" />
+            </div>
+            <div class="form-group">
+              <label><i class="fas fa-globe"></i> Website</label>
+              <input type="url" name="website" class="form-control"
+                     value="{{ user.website or '' }}" placeholder="https://yoursite.com" />
+            </div>
+            <div class="form-group">
+              <label><i class="fas fa-phone"></i> Phone</label>
+              <input type="text" name="phone" class="form-control"
+                     value="{{ user.phone or '' }}" placeholder="+1 234 567 8900" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label><i class="fas fa-align-left"></i> Bio / About</label>
+            <textarea name="bio" class="form-control" rows="4"
+                      placeholder="Tell the world about yourself...">{{ user.bio or '' }}</textarea>
+          </div>
+
+          <h4 class="form-section-title"><i class="fas fa-share-alt"></i> Social Links</h4>
+          <div class="form-grid">
+            <div class="form-group">
+              <label><i class="fab fa-github"></i> GitHub</label>
+              <input type="url" name="github" class="form-control"
+                     value="{{ user.github or '' }}" placeholder="https://github.com/username" />
+            </div>
+            <div class="form-group">
+              <label><i class="fab fa-linkedin"></i> LinkedIn</label>
+              <input type="url" name="linkedin" class="form-control"
+                     value="{{ user.linkedin or '' }}" placeholder="https://linkedin.com/in/username" />
+            </div>
+            <div class="form-group">
+              <label><i class="fab fa-twitter"></i> Twitter</label>
+              <input type="url" name="twitter" class="form-control"
+                     value="{{ user.twitter or '' }}" placeholder="https://twitter.com/username" />
+            </div>
+            <div class="form-group">
+              <label><i class="fab fa-instagram"></i> Instagram</label>
+              <input type="url" name="instagram" class="form-control"
+                     value="{{ user.instagram or '' }}" placeholder="https://instagram.com/username" />
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+              <i class="fas fa-save"></i> Save Changes
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ── MODALS ─────────────────────────────────────────── -->
+
+<!-- Add Achievement Modal -->
+<div class="modal-overlay" id="addAchievementModal">
+  <div class="modal glass-card">
+    <div class="modal-header">
+      <h3><i class="fas fa-trophy"></i> Add Achievement</h3>
+      <button class="modal-close" onclick="closeModal('addAchievementModal')"><i class="fas fa-times"></i></button>
+    </div>
+    <form id="addAchievementForm" enctype="multipart/form-data">
+      <div class="form-group">
+        <label>Title *</label>
+        <input type="text" name="title" class="form-control" placeholder="Achievement title" required />
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" name="date" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <select name="category" class="form-control">
+            <option value="">Select category</option>
+            <option>Education</option>
+            <option>Work</option>
+            <option>Award</option>
+            <option>Certification</option>
+            <option>Competition</option>
+            <option>Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea name="description" class="form-control" rows="3" placeholder="Describe your achievement..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>Image (optional)</label>
+        <input type="file" name="image" class="form-control" accept="image/*" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" onclick="closeModal('addAchievementModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary"><i class="fas fa-plus"></i> Add Achievement</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Edit Achievement Modal -->
+<div class="modal-overlay" id="editAchievementModal">
+  <div class="modal glass-card">
+    <div class="modal-header">
+      <h3><i class="fas fa-edit"></i> Edit Achievement</h3>
+      <button class="modal-close" onclick="closeModal('editAchievementModal')"><i class="fas fa-times"></i></button>
+    </div>
+    <form id="editAchievementForm" enctype="multipart/form-data">
+      <input type="hidden" id="editAchievementId" />
+      <div class="form-group">
+        <label>Title *</label>
+        <input type="text" id="editAchTitle" name="title" class="form-control" required />
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" id="editAchDate" name="date" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <select id="editAchCategory" name="category" class="form-control">
+            <option value="">Select category</option>
+            <option>Education</option>
+            <option>Work</option>
+            <option>Award</option>
+            <option>Certification</option>
+            <option>Competition</option>
+            <option>Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea id="editAchDesc" name="description" class="form-control" rows="3"></textarea>
+      </div>
+      <div class="form-group">
+        <label>New Image (optional)</label>
+        <input type="file" name="image" class="form-control" accept="image/*" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" onclick="closeModal('editAchievementModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Add Project Modal -->
+<div class="modal-overlay" id="addProjectModal">
+  <div class="modal glass-card">
+    <div class="modal-header">
+      <h3><i class="fas fa-code"></i> Add Project</h3>
+      <button class="modal-close" onclick="closeModal('addProjectModal')"><i class="fas fa-times"></i></button>
+    </div>
+    <form id="addProjectForm" enctype="multipart/form-data">
+      <div class="form-group">
+        <label>Project Title *</label>
+        <input type="text" name="title" class="form-control" placeholder="Project name" required />
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea name="description" class="form-control" rows="3" placeholder="What does this project do?"></textarea>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label><i class="fab fa-github"></i> GitHub URL</label>
+          <input type="url" name="github_url" class="form-control" placeholder="https://github.com/..." />
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-globe"></i> Live URL</label>
+          <input type="url" name="live_url" class="form-control" placeholder="https://yourproject.com" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Technologies (comma-separated)</label>
+        <input type="text" name="technologies" class="form-control" placeholder="React, Python, MySQL, ..." />
+      </div>
+      <div class="form-group">
+        <label>Project Image</label>
+        <input type="file" name="image" class="form-control" accept="image/*" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" onclick="closeModal('addProjectModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary"><i class="fas fa-plus"></i> Add Project</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Add Skill Modal -->
+<div class="modal-overlay" id="addSkillModal">
+  <div class="modal glass-card">
+    <div class="modal-header">
+      <h3><i class="fas fa-chart-bar"></i> Add Skill</h3>
+      <button class="modal-close" onclick="closeModal('addSkillModal')"><i class="fas fa-times"></i></button>
+    </div>
+    <form id="addSkillForm">
+      <div class="form-group">
+        <label>Skill Name *</label>
+        <input type="text" name="name" class="form-control" placeholder="e.g., Python, Photoshop, Leadership" required />
+      </div>
+      <div class="form-group">
+        <label>Category</label>
+        <input type="text" name="category" class="form-control" placeholder="e.g., Programming, Design, Soft Skill" />
+      </div>
+      <div class="form-group">
+        <label>Proficiency: <span id="skillPctDisplay">80</span>%</label>
+        <input type="range" name="percentage" class="form-range" min="0" max="100" value="80"
+               oninput="document.getElementById('skillPctDisplay').textContent = this.value" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" onclick="closeModal('addSkillModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary"><i class="fas fa-plus"></i> Add Skill</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}

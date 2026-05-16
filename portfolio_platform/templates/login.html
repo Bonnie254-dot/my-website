@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Sign In — PortfolioHub{% endblock %}
+
+{% block body %}
+<div class="auth-page">
+  <div class="auth-bg">
+    <div class="shape shape-1"></div>
+    <div class="shape shape-2"></div>
+  </div>
+
+  <div class="auth-container">
+    <!-- Branding side -->
+    <div class="auth-brand">
+      <a href="{{ url_for('index') }}" class="nav-logo">
+        <span class="logo-icon"><i class="fas fa-layer-group"></i></span>
+        PortfolioHub
+      </a>
+      <h2>Welcome back!</h2>
+      <p>Sign in to manage your portfolio, update your achievements, and share your story with the world.</p>
+      <div class="auth-illustration">
+        <i class="fas fa-id-card-clip"></i>
+      </div>
+    </div>
+
+    <!-- Form side -->
+    <div class="auth-form-wrapper glass-card">
+      <div class="auth-form-header">
+        <h2>Sign In</h2>
+        <p>Don't have an account? <a href="{{ url_for('register') }}">Create one free</a></p>
+      </div>
+
+      <form action="{{ url_for('login') }}" method="POST" class="auth-form" id="loginForm">
+        <div class="form-group">
+          <label for="identifier">
+            <i class="fas fa-user"></i> Username or Email
+          </label>
+          <input
+            type="text"
+            id="identifier"
+            name="identifier"
+            class="form-control"
+            placeholder="Enter your username or email"
+            required
+            autocomplete="username"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="password">
+            <i class="fas fa-lock"></i> Password
+          </label>
+          <div class="input-group">
+            <input
+              type="password"
+              id="password"
+              name="password"
+              class="form-control"
+              placeholder="Enter your password"
+              required
+              autocomplete="current-password"
+            />
+            <button type="button" class="input-toggle" onclick="togglePassword('password')">
+              <i class="fas fa-eye" id="password-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full">
+          <i class="fas fa-sign-in-alt"></i> Sign In
+        </button>
+      </form>
+
+      <div class="auth-divider"><span>or</span></div>
+      <p class="auth-alt-link">
+        New here? <a href="{{ url_for('register') }}">Create your free portfolio →</a>
+      </p>
+
+      <div class="theme-toggle-auth">
+        <button class="theme-toggle" id="themeToggle" title="Toggle dark mode">
+          <i class="fas fa-moon"></i> Toggle Dark Mode
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}Create Account — PortfolioHub{% endblock %}
+
+{% block body %}
+<div class="auth-page">
+  <div class="auth-bg">
+    <div class="shape shape-1"></div>
+    <div class="shape shape-2"></div>
+  </div>
+
+  <div class="auth-container">
+    <!-- Branding side -->
+    <div class="auth-brand">
+      <a href="{{ url_for('index') }}" class="nav-logo">
+        <span class="logo-icon"><i class="fas fa-layer-group"></i></span>
+        PortfolioHub
+      </a>
+      <h2>Start your journey</h2>
+      <p>Create a free account and build a stunning portfolio that gets you noticed by employers and clients worldwide.</p>
+      <div class="auth-illustration">
+        <i class="fas fa-rocket"></i>
+      </div>
+    </div>
+
+    <!-- Form side -->
+    <div class="auth-form-wrapper glass-card">
+      <div class="auth-form-header">
+        <h2>Create Account</h2>
+        <p>Already have an account? <a href="{{ url_for('login') }}">Sign in</a></p>
+      </div>
+
+      <form action="{{ url_for('register') }}" method="POST" class="auth-form" id="registerForm">
+        <div class="form-group">
+          <label for="full_name">
+            <i class="fas fa-id-card"></i> Full Name
+          </label>
+          <input
+            type="text"
+            id="full_name"
+            name="full_name"
+            class="form-control"
+            placeholder="Your full name"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="username">
+            <i class="fas fa-at"></i> Username
+          </label>
+          <input
+            type="text"
+            id="username"
+            name="username"
+            class="form-control"
+            placeholder="Choose a unique username"
+            required
+            pattern="[a-zA-Z0-9_]+"
+            title="Letters, numbers, and underscores only"
+          />
+          <small class="form-hint">Your portfolio URL: /portfolio/<span id="usernamePreview">username</span></small>
+        </div>
+
+        <div class="form-group">
+          <label for="email">
+            <i class="fas fa-envelope"></i> Email Address
+          </label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            class="form-control"
+            placeholder="your@email.com"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="password">
+            <i class="fas fa-lock"></i> Password
+          </label>
+          <div class="input-group">
+            <input
+              type="password"
+              id="password"
+              name="password"
+              class="form-control"
+              placeholder="At least 6 characters"
+              required
+              minlength="6"
+              autocomplete="new-password"
+            />
+            <button type="button" class="input-toggle" onclick="togglePassword('password')">
+              <i class="fas fa-eye" id="password-eye"></i>
+            </button>
+          </div>
+          <div class="password-strength" id="passwordStrength">
+            <div class="strength-bar">
+              <div class="strength-fill" id="strengthFill"></div>
+            </div>
+            <span id="strengthLabel"></span>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full">
+          <i class="fas fa-user-plus"></i> Create Free Account
+        </button>
+      </form>
+
+      <div class="auth-divider"><span>or</span></div>
+      <p class="auth-alt-link">
+        Already a member? <a href="{{ url_for('login') }}">Sign in to your account →</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Live username preview
+  document.getElementById('username').addEventListener('input', function() {
+    document.getElementById('usernamePreview').textContent = this.value || 'username';
+  });
+</script>
+{% endblock %}
